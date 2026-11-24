@@ -26,8 +26,9 @@ func main() {
 	a = 10
 	fmt.Printf("%d\n", a)
 
-	b := new(int)
-	*b = 12
+	b := new(12)
+	// b := new(int)
+	// *b = 12
 	fmt.Printf("b = %p, *b = %d\n", b, *b)
 
 	b = &a
