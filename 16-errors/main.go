@@ -14,12 +14,22 @@ import (
 // when there is no implementation behind an interface, it will be nil.
 // so we will check err with nil.
 
+// My3Error is a structure error that wraps another error.
+// its Unwrap method lets errors.Is and errors.AsType look at the error inside it.
 type My3Error struct {
 	LastError error
 }
 
 func (me My3Error) Unwrap() error {
 	return me.LastError
+}
+
+func (me My3Error) Error() string {
+	if me.LastError == nil {
+		return "i am error 3"
+	}
+
+	return fmt.Sprintf("i am error 3: %s", me.LastError.Error())
 }
 
 type My1Error struct {
@@ -91,5 +101,16 @@ func main() {
 	// zero value first and no out-parameter.
 	if myError1, ok := errors.AsType[My1Error](iReturnErrorError(0)); ok {
 		fmt.Printf("we have My1Error from iReturnErrorError (%s, %d)\n", myError1.Message, myError1.Number)
+	}
+
+	// My3Error wraps another error by itself, without fmt.Errorf and %w.
+	// errors.Is and errors.AsType call its Unwrap method to reach the error inside.
+	err3 := My3Error{LastError: iReturnErrorError(1)}
+	fmt.Println(err3)
+	fmt.Printf("My3Error is MyError2? %t\n", errors.Is(err3, ErrMy2))
+	fmt.Printf("errors.Unwrap(My3Error) is %q\n", errors.Unwrap(err3))
+
+	if myError1, ok := errors.AsType[My1Error](My3Error{LastError: iReturnErrorError(4)}); ok {
+		fmt.Printf("we have My1Error inside My3Error (%s, %d)\n", myError1.Message, myError1.Number)
 	}
 }
