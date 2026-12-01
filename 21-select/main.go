@@ -6,15 +6,15 @@ import (
 	"time"
 )
 
-func wait() chan int {
+func wait() <-chan int {
 	ch := make(chan int)
 
-	go func() {
+	go func(chan<- int) {
 		r := rand.IntN(10)
 		time.Sleep(time.Duration(r) * time.Second)
 
 		close(ch)
-	}()
+	}(ch)
 
 	return ch
 }
