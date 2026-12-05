@@ -25,7 +25,7 @@ func (h Hello) User(w http.ResponseWriter, r *http.Request) {
 
 func (h Hello) Get(w http.ResponseWriter, r *http.Request) {
 	if value := r.FormValue("hello"); value != "" {
-		h.Logger.Info("read hello from query parameter", "hello", value)
+		h.Logger.Info("read hello from query parameter", slog.String("hello", value))
 	}
 
 	enc, err := json.Marshal(fmt.Sprintf("Hello World from %s", h.From))
